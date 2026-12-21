@@ -1,0 +1,27 @@
+<!doctype html><meta charset="utf-8">
+<style>html,body{margin:0;background:#f1ebdd}svg{display:block}</style>
+<svg id="s" xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512"></svg>
+<script src="../vendor/rough.js"></script>
+<script>
+// Home-screen icon: the sign-in page's pencil boat on paper, red waves underneath.
+// Everything sits inside the middle 60% so Android's round and squircle masks never clip it.
+const svg = document.getElementById('s');
+const NS = 'http://www.w3.org/2000/svg';
+const bg = document.createElementNS(NS, 'rect');
+bg.setAttribute('width', 512); bg.setAttribute('height', 512); bg.setAttribute('fill', '#f1ebdd');
+svg.append(bg);
+const rc = rough.svg(svg);
+const ink = { stroke: '#2a2825', strokeWidth: 5.6, roughness: 0.9, bowing: 0.8 };
+const g = document.createElementNS(NS, 'g');
+g.setAttribute('transform', 'translate(112 92) scale(4.8)');
+const P = (d, o) => g.append(rc.path(d, { ...ink, strokeWidth: ink.strokeWidth / 4.8, seed: 7, ...o }));
+P('M6 38 L54 38 L46 50 L14 50 Z', { fill: '#fbf8f1', fillStyle: 'solid' });
+P('M30 38 L30 8');
+P('M31 10 L50 34 L31 34 Z', { fill: '#bf3f2a', fillStyle: 'hachure', hachureGap: 1.5, fillWeight: 0.55, hachureAngle: -40 });
+P('M30 9 L22 13 L30 16', { stroke: '#bf3f2a' });
+svg.append(g);
+const w = document.createElementNS(NS, 'g');
+w.setAttribute('transform', 'translate(112 352) scale(4.8)');
+w.append(rc.path('M2 10 Q 9 3 16 10 T 30 10 T 44 10 T 58 10', { stroke: '#bf3f2a', strokeWidth: 1.15, roughness: 0.8, seed: 11 }));
+svg.append(w);
+</script>
