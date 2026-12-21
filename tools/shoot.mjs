@@ -1,6 +1,6 @@
 // Headless Chrome over CDP for testing: own port, own profile, always closed at the end.
 // usage: PORT=9480 node tools/shoot.mjs '<json>'
-//   json: { url, w=1280, h=800, dpr=1, mobile=false, wait=1500, steps:[{eval?, wait?, out?}] }
+//   json: { url, w=1280, h=800, dpr=1, mobile=false, wait=1500, steps:[{eval?, cdp?, params?, wait?, out?}] }
 import { spawn } from 'node:child_process';
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -47,6 +47,7 @@ async function main() {
       const r = await send('Runtime.evaluate', { expression: st.eval, awaitPromise: true, returnByValue: true, timeout: 60000 }, s);
       results.push(r.exceptionDetails ? 'EXC ' + (r.exceptionDetails.exception?.description || r.exceptionDetails.text) : r.result?.value);
     }
+    if (st.cdp) { try { results.push(JSON.stringify(await send(st.cdp, st.params || {}, s)).slice(0, 1500)); } catch (e) { results.push('CDP ' + e.message.slice(0, 300)); } }
     if (st.wait) await sleep(st.wait);
     if (st.out) {
       const { data } = await send('Page.captureScreenshot', { format: st.out.endsWith('.jpg') ? 'jpeg' : 'png', quality: 85 }, s);
