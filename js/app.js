@@ -11,10 +11,11 @@ import { pages, local } from './store.js';
 const root = $('#app');
 
 // A setup link (#setup=<folder id>,<folder id>,…) saves your folders on this device in one go.
-// Everything after '#' stays on the device; it's never sent to a server.
-(function setupLink() {
+// Everything after '#' stays on the device; it's never sent to a server. Works on a fresh load and
+// when pasted into a tab where the reader is already open (then only the '#' part changes).
+function setupLink() {
   const m = location.hash.match(/^#setup=([\w,-]+)/);
-  if (!m) return;
+  if (!m) return false;
   const ids = m[1].split(',').filter((x) => /^[\w-]{10,}$/.test(x));
   if (ids.length) {
     const have = folderList();
@@ -22,7 +23,9 @@ const root = $('#app');
     local.del('library');
   }
   history.replaceState(null, '', location.pathname + location.search + '#/');
-})();
+  return true;
+}
+setupLink();
 
 let lib = cachedLibrary();
 let reader = null;
@@ -100,7 +103,10 @@ function showSignIn(message) {
 }
 
 let ready = false, signInButton = null;
-addEventListener('hashchange', go);
+addEventListener('hashchange', () => {
+  if (setupLink()) { lib = null; loadedOnce = false; }
+  go();
+});
 
 (async () => {
   go();
